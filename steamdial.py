@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import logging.handlers
 import math
 import os
 import sys
@@ -21,6 +22,7 @@ from actual_playtime_service import ActualPlaytimeService
 from completionist_overrides import CompletionistOverrides
 from enrichment import PlaytimeEnrichmentService
 from library_service import LibraryService
+from lookup_failure_log import LookupFailureLog
 from manual_game_service import ManualGameService
 from manual_games import ManualGamesStore
 from missing_playtime_log import MissingPlaytimeLogger
@@ -28,6 +30,7 @@ from new_games_watcher import NewGamesWatcher
 from owned_games_cache import OwnedGamesCache
 from playtime_providers import default_provider
 from recommender import PRESETS, PRESETS_BY_KEY, GameRecommender, TimeBudgetParser, TimeRange
+from scan_failures import ScanFailureLog
 from splash_screen import SplashScreen, create_splash_screen
 from steam_parser import SteamLibraryScanner
 from steam_root import SteamRootSettings, resolve_steam_root
@@ -55,6 +58,9 @@ DEFAULT_COMPLETIONIST_OVERRIDES = DATA_DIR / "missing_completionist_override.jso
 DEFAULT_OWNED_GAMES_CACHE = DATA_DIR / "owned_games_cache.json"
 DEFAULT_USER_OVERRIDES = DATA_DIR / "user_overrides.json"
 DEFAULT_MANUAL_GAMES = DATA_DIR / "manual_games.json"
+DEFAULT_SCAN_FAILURES = DATA_DIR / "scan_failures.json"
+DEFAULT_LOOKUP_FAILURE_LOG = DATA_DIR / "lookup_failures.jsonl"
+DEFAULT_APP_LOG = DATA_DIR / "steamdial.log"
 
 log = logging.getLogger("steamdial")
 
@@ -327,6 +333,20 @@ def _parse_optional_hours(raw, field: str) -> float | None:
     return hours
 
 
+def _configure_logging(log_file: Path) -> None:
+    handlers: list[logging.Handler] = []
+    if sys.stderr is not None:  # None in the console-less windowed build
+        handlers.append(logging.StreamHandler())
+    try:
+        log_file.parent.mkdir(parents=True, exist_ok=True)
+        handlers.append(logging.handlers.RotatingFileHandler(
+            log_file, maxBytes=1024 * 1024, backupCount=3, encoding="utf-8"))
+    except OSError as exc:
+        print(f"Could not open log file {log_file}: {exc}", file=sys.stderr or sys.stdout)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+                        handlers=handlers or None)
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description="Steam Dial local library browser")
     cli.add_argument("--steam-root", default=None,
@@ -343,6 +363,12 @@ def main() -> None:
                       help="JSON file with per-game hidden/completed/completionist_hours overrides set via the edit panel")
     cli.add_argument("--manual-games", default=str(DEFAULT_MANUAL_GAMES),
                       help="JSON file listing local games added by hand that Steam doesn't track")
+    cli.add_argument("--scan-failures", default=str(DEFAULT_SCAN_FAILURES),
+                      help="JSON file tagging games whose playtime lookup failed during a scan")
+    cli.add_argument("--lookup-failure-log", default=str(DEFAULT_LOOKUP_FAILURE_LOG),
+                      help="JSON Lines history of every failed playtime lookup, with per-source error details")
+    cli.add_argument("--log-file", default=str(DEFAULT_APP_LOG),
+                      help="Rotating application log file (the windowed app has no console)")
     cli.add_argument("--steamgriddb-api-key", default=os.environ.get("STEAMGRIDDB_API_KEY"),
                       help="Optional SteamGridDB API key, used as a fallback thumbnail source")
     cli.add_argument("--steam-api-key", default=os.environ.get("STEAM_API_KEY"),
@@ -354,7 +380,7 @@ def main() -> None:
                       help="Open in a regular browser tab instead of a native app window")
     args = cli.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    _configure_logging(Path(args.log_file))
 
     splash = create_splash_screen()
     try:
@@ -385,13 +411,16 @@ def _start(args: argparse.Namespace, splash: SplashScreen) -> None:
     completionist_overrides = CompletionistOverrides(Path(args.completionist_overrides))
     user_overrides = UserOverrides(Path(args.user_overrides))
     manual_games_store = ManualGamesStore(Path(args.manual_games))
+    scan_failures = ScanFailureLog(Path(args.scan_failures))
 
     scanner = SteamLibraryScanner(steam_root, owned_games=owned_games_cache.snapshot)
     library = LibraryService(scanner, cache, actual_playtime, completionist_overrides, user_overrides,
-                             manual_games_store)
+                             manual_games_store, scan_failures)
     missing_playtime_log = MissingPlaytimeLogger(cache, Path(args.missing_playtime_log), completionist_overrides)
     enrichment = PlaytimeEnrichmentService(
-        cache, default_provider(), on_run_complete=lambda: missing_playtime_log.refresh_async(library.games),
+        cache, default_provider(), failures=scan_failures,
+        diagnostics=LookupFailureLog(Path(args.lookup_failure_log)),
+        on_run_complete=lambda: missing_playtime_log.refresh_async(library.games),
     )
     thumbnail_cache = ThumbnailCache(Path(args.thumbnail_cache), forbidden_root=steam_root)
     thumbnails = ThumbnailService(
@@ -399,7 +428,7 @@ def _start(args: argparse.Namespace, splash: SplashScreen) -> None:
         default_thumbnail_provider(steamgriddb_api_key=args.steamgriddb_api_key, actual_playtime=actual_playtime),
     )
     # Deleting an added game must leave nothing behind under its AppID.
-    manual_games = ManualGameService(manual_games_store, library, (user_overrides, thumbnails, cache))
+    manual_games = ManualGameService(manual_games_store, library, (user_overrides, thumbnails, cache, scan_failures))
 
     splash.update_text("Scanning Steam library...")
     games = library.rescan()

@@ -157,6 +157,9 @@ fetches missing playtime estimates online, caching results in `data/game_cache.j
 | `--missing-playtime-log PATH` | Path to the missing-completionist-estimate log (default `missing_completionist.json` in the `data/` folder) |
 | `--completionist-overrides PATH` | Path to the hand-filled completionist-hours overrides (default `missing_completionist_override.json` in the `data/` folder) |
 | `--manual-games PATH` | Path to the list of hand-added local games (default `manual_games.json` in the `data/` folder) |
+| `--scan-failures PATH` | Path to the list of games whose playtime lookup failed during a scan (default `scan_failures.json` in the `data/` folder) |
+| `--lookup-failure-log PATH` | JSON Lines history of every failed playtime lookup with per-source details: `kind` (`throttled`, `timeout`, `connection`, `server_error`, `http_error`, `bad_response`, `no_response`, `crash`), HTTP status and Retry-After (default `lookup_failures.jsonl` in the `data/` folder; rotates at 2 MB) |
+| `--log-file PATH` | Rotating application log, useful with the console-less windowed build (default `steamdial.log` in the `data/` folder) |
 | `--steamgriddb-api-key KEY` | SteamGridDB API key (default from `.env` / `STEAMGRIDDB_API_KEY` env var) |
 | `--steam-api-key KEY` | Steam Web API key, enables the owned-games catalog and real playtime (default from `.env` / `STEAM_API_KEY` env var) |
 | `--host HOST` | Host to bind the local server to (default `127.0.0.1`) |
@@ -188,7 +191,9 @@ python steamdial.py --browser
 | [library_service.py](library_service.py) | Combines scanned games with cached playtime data and real playtime for the API/UI |
 | [new_games_watcher.py](new_games_watcher.py) | Background watcher that re-checks the Steam Web API/local files right after startup, after each rescan, and every 10 minutes, flagging newly found games to power the "Scan new games" button |
 | [cache_manager.py](cache_manager.py) | Thread-safe JSON cache for playtime lookups, stored in the project folder |
-| [enrichment.py](enrichment.py) | Background worker that fills the cache with playtime estimates |
+| [enrichment.py](enrichment.py) | Background worker that fills the cache with playtime estimates; skips and tags games whose lookup fails, pauses/retries with backoff during network outages, and on HTTP 429 retries the same game and slows its pace (the HLTB adapter reads the status codes `howlongtobeatpy` only logs) |
+| [scan_failures.py](scan_failures.py) | Persists per-game playtime lookup failures to `data/scan_failures.json` (drives the *Failed scan* filter and card tag) |
+| [lookup_failure_log.py](lookup_failure_log.py) | Appends classified lookup failures to `data/lookup_failures.jsonl`; run `python lookup_failure_log.py` to print counts by source/kind and HTTP status |
 | [missing_playtime_log.py](missing_playtime_log.py) | Writes [missing_completionist.json](data/missing_completionist.json), listing games with no completionist playtime estimate |
 | [completionist_overrides.py](completionist_overrides.py) | Loads [missing_completionist_override.json](data/missing_completionist_override.json), a hand-filled-in copy of the missing-completionist report, to patch cache gaps |
 | [user_overrides.py](user_overrides.py) | Persists the edit panel's per-game hidden/completed/completionist-hours/play-time overrides to [user_overrides.json](data/user_overrides.json) |

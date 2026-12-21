@@ -8,6 +8,7 @@ from actual_playtime_service import ActualPlaytimeService
 from cache_manager import GameCache
 from completionist_overrides import CompletionistOverrides
 from manual_games import ManualGamesSource
+from scan_failures import ScanFailureLog
 from models import SteamGame
 from steam_parser import SteamLibraryScanner
 from user_overrides import GameOverride, UserOverrides
@@ -20,13 +21,15 @@ class LibraryService:
                  actual_playtime: Optional[ActualPlaytimeService] = None,
                  completionist_overrides: Optional[CompletionistOverrides] = None,
                  user_overrides: Optional[UserOverrides] = None,
-                 manual_games: Optional[ManualGamesSource] = None):
+                 manual_games: Optional[ManualGamesSource] = None,
+                 scan_failures: Optional[ScanFailureLog] = None):
         self._scanner = scanner
         self._cache = cache
         self._actual_playtime = actual_playtime
         self._overrides = completionist_overrides
         self._user_overrides = user_overrides
         self._manual_games = manual_games
+        self._scan_failures = scan_failures
         self._games: List[SteamGame] = []
         self._lock = threading.Lock()
 
@@ -71,10 +74,12 @@ class LibraryService:
 
     def game_dicts(self) -> List[dict]:
         cached = self._cache.snapshot()
+        failures = self._scan_failures.snapshot() if self._scan_failures is not None else {}
         result = []
         for game in self.games:
             entry = cached.get(game.appid)
             est = entry.estimate if entry else None
+            failure = failures.get(game.appid)
             actual = self._actual_playtime.get(game.appid) if self._actual_playtime else None
             completionist_hours = est.completionist_hours if est else None
             playtime_source = est.source if est else None
@@ -115,7 +120,9 @@ class LibraryService:
                 "completionist_hours": completionist_hours,
                 "completionist_override_hours": user_override.completionist_hours,
                 "playtime_source": playtime_source,
-                "playtime_status": "found" if found else ("not_found" if entry else "pending"),
+                "playtime_status": "found" if found else ("not_found" if entry else ("failed" if failure else "pending")),
+                "scan_failed": failure is not None,
+                "scan_error": failure.reason if failure else None,
                 "actual_hours": actual_hours,
                 "actual_override_hours": user_override.actual_hours,
                 "steam_actual_hours": steam_hours,

@@ -243,6 +243,8 @@ imports:
  &#8226;   <a href="#linecache">linecache</a>
  &#8226;   <a href="#locale">locale</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_game_service">manual_game_service</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#math">math</a>
@@ -266,6 +268,7 @@ imports:
  &#8226;   <a href="#re._parser">re._parser</a>
  &#8226;   <a href="#recommender">recommender</a>
  &#8226;   <a href="#reprlib">reprlib</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#splash_screen">splash_screen</a>
  &#8226;   <a href="#sre_compile">sre_compile</a>
  &#8226;   <a href="#sre_constants">sre_constants</a>
@@ -552,7 +555,6 @@ imported by:
  &#8226;   <a href="#clr_loader.types">clr_loader.types</a>
  &#8226;   <a href="#clr_loader.util.find">clr_loader.util.find</a>
  &#8226;   <a href="#configparser">configparser</a>
- &#8226;   <a href="#fake_useragent.fake">fake_useragent.fake</a>
  &#8226;   <a href="#flask.app">flask.app</a>
  &#8226;   <a href="#flask.cli">flask.cli</a>
  &#8226;   <a href="#flask.sessions">flask.sessions</a>
@@ -1284,6 +1286,7 @@ imported by:
  &#8226;   <a href="#itsdangerous.timed">itsdangerous.timed</a>
  &#8226;   <a href="#itsdangerous.url_safe">itsdangerous.url_safe</a>
  &#8226;   <a href="#library_service">library_service</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_game_service">manual_game_service</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#markupsafe">markupsafe</a>
@@ -1323,6 +1326,7 @@ imported by:
  &#8226;   <a href="#requests.sessions">requests.sessions</a>
  &#8226;   <a href="#requests.structures">requests.structures</a>
  &#8226;   <a href="#requests.utils">requests.utils</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools">setuptools</a>
  &#8226;   <a href="#setuptools._core_metadata">setuptools._core_metadata</a>
  &#8226;   <a href="#setuptools._distutils._dataclass">setuptools._distutils._dataclass</a>
@@ -5838,7 +5842,6 @@ imported by:
  &#8226;   <a href="#asyncio.windows_events">asyncio.windows_events</a>
  &#8226;   <a href="#asyncio.windows_utils">asyncio.windows_utils</a>
  &#8226;   <a href="#bottle">bottle</a>
- &#8226;   <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
  &#8226;   <a href="#jinja2.environment">jinja2.environment</a>
  &#8226;   <a href="#pdb">pdb</a>
 
@@ -7135,10 +7138,12 @@ imported by:
  &#8226;   <a href="#flask.json.tag">flask.json.tag</a>
  &#8226;   <a href="#http.server">http.server</a>
  &#8226;   <a href="#itsdangerous.encoding">itsdangerous.encoding</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#multiprocessing.resource_tracker">multiprocessing.resource_tracker</a>
  &#8226;   <a href="#requests.auth">requests.auth</a>
  &#8226;   <a href="#secrets">secrets</a>
  &#8226;   <a href="#setuptools._vendor.wheel.wheelfile">setuptools._vendor.wheel.wheelfile</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#ssl">ssl</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#urllib3.util.request">urllib3.util.request</a>
@@ -9906,6 +9911,7 @@ imported by:
  &#8226;   <a href="#jinja2.sandbox">jinja2.sandbox</a>
  &#8226;   <a href="#jinja2.tests">jinja2.tests</a>
  &#8226;   <a href="#jinja2.utils">jinja2.utils</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#multiprocessing.heap">multiprocessing.heap</a>
  &#8226;   <a href="#multiprocessing.pool">multiprocessing.pool</a>
  &#8226;   <a href="#multiprocessing.queues">multiprocessing.queues</a>
@@ -10521,10 +10527,12 @@ imported by:
  &#8226;   <a href="#gettext">gettext</a>
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#http.server">http.server</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#pycparser.ast_transforms">pycparser.ast_transforms</a>
  &#8226;   <a href="#requests.cookies">requests.cookies</a>
  &#8226;   <a href="#setuptools._distutils.compilers.C.cygwin">setuptools._distutils.compilers.C.cygwin</a>
  &#8226;   <a href="#setuptools._vendor.backports.tarfile">setuptools._vendor.backports.tarfile</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#tarfile">tarfile</a>
  &#8226;   <a href="#weakref">weakref</a>
  &#8226;   <a href="#webbrowser">webbrowser</a>
@@ -10864,6 +10872,7 @@ imported by:
  &#8226;   <a href="#pycparser.c_lexer">pycparser.c_lexer</a>
  &#8226;   <a href="#pycparser.c_parser">pycparser.c_parser</a>
  &#8226;   <a href="#recommender">recommender</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools._distutils._dataclass">setuptools._distutils._dataclass</a>
  &#8226;   <a href="#setuptools._distutils.extension">setuptools._distutils.extension</a>
  &#8226;   <a href="#setuptools._vendor.packaging._tokenizer">setuptools._vendor.packaging._tokenizer</a>
@@ -10919,6 +10928,7 @@ imported by:
  &#8226;   <a href="#requests.sessions">requests.sessions</a>
  &#8226;   <a href="#setuptools._vendor.tomli._re">setuptools._vendor.tomli._re</a>
  &#8226;   <a href="#setuptools.warnings">setuptools.warnings</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#soupsieve.css_match">soupsieve.css_match</a>
  &#8226;   <a href="#tomllib._re">tomllib._re</a>
  &#8226;   <a href="#urllib3.connection">urllib3.connection</a>
@@ -11337,6 +11347,7 @@ imports:
 imported by:
     <a href="#email.charset">email.charset</a>
  &#8226;   <a href="#email.header">email.header</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
 
   </div>
 
@@ -11477,6 +11488,7 @@ imports:
 imported by:
     <a href="#email.message">email.message</a>
  &#8226;   <a href="#setuptools.command.bdist_wheel">setuptools.command.bdist_wheel</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
 
   </div>
 
@@ -11572,11 +11584,13 @@ imported by:
  &#8226;   <a href="#email.policy">email.policy</a>
  &#8226;   <a href="#http.client">http.client</a>
  &#8226;   <a href="#importlib.metadata._adapters">importlib.metadata._adapters</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#pydoc">pydoc</a>
  &#8226;   <a href="#setuptools._core_metadata">setuptools._core_metadata</a>
  &#8226;   <a href="#setuptools._vendor.importlib_metadata._adapters">setuptools._vendor.importlib_metadata._adapters</a>
  &#8226;   <a href="#setuptools.command.bdist_wheel">setuptools.command.bdist_wheel</a>
  &#8226;   <a href="#setuptools.config._validate_pyproject.formats">setuptools.config._validate_pyproject.formats</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
 
   </div>
 
@@ -11677,6 +11691,8 @@ imported by:
  &#8226;   <a href="#email.message">email.message</a>
  &#8226;   <a href="#email.policy">email.policy</a>
  &#8226;   <a href="#http.server">http.server</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#urllib3.fields">urllib3.fields</a>
  &#8226;   <a href="#werkzeug.http">werkzeug.http</a>
@@ -14360,127 +14376,6 @@ imported by:
 </div>
 
 <div class="node">
-  <a name="fake_useragent"></a>
-  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/fake_useragent/__init__.py" type="text/plain"><tt>fake_useragent</tt></a>
-<span class="moduletype">Package</span>  <div class="import">
-imports:
-    <a href="#fake_useragent.errors">fake_useragent.errors</a>
- &#8226;   <a href="#fake_useragent.fake">fake_useragent.fake</a>
- &#8226;   <a href="#fake_useragent.get_version">fake_useragent.get_version</a>
-
-  </div>
-  <div class="import">
-imported by:
-    <a href="#fake_useragent.errors">fake_useragent.errors</a>
- &#8226;   <a href="#fake_useragent.fake">fake_useragent.fake</a>
- &#8226;   <a href="#fake_useragent.get_version">fake_useragent.get_version</a>
- &#8226;   <a href="#fake_useragent.log">fake_useragent.log</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
- &#8226;   <a href="#howlongtobeatpy.HTMLRequests">howlongtobeatpy.HTMLRequests</a>
-
-  </div>
-
-</div>
-
-<div class="node">
-  <a name="fake_useragent.errors"></a>
-  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/fake_useragent/errors.py" type="text/plain"><tt>fake_useragent.errors</tt></a>
-<span class="moduletype">SourceModule</span>  <div class="import">
-imports:
-    <a href="#fake_useragent">fake_useragent</a>
-
-  </div>
-  <div class="import">
-imported by:
-    <a href="#fake_useragent">fake_useragent</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
-
-  </div>
-
-</div>
-
-<div class="node">
-  <a name="fake_useragent.fake"></a>
-  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/fake_useragent/fake.py" type="text/plain"><tt>fake_useragent.fake</tt></a>
-<span class="moduletype">SourceModule</span>  <div class="import">
-imports:
-    <a href="#'collections.abc'">'collections.abc'</a>
- &#8226;   <a href="#fake_useragent">fake_useragent</a>
- &#8226;   <a href="#fake_useragent.log">fake_useragent.log</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
- &#8226;   <a href="#random">random</a>
- &#8226;   <a href="#typing">typing</a>
-
-  </div>
-  <div class="import">
-imported by:
-    <a href="#fake_useragent">fake_useragent</a>
-
-  </div>
-
-</div>
-
-<div class="node">
-  <a name="fake_useragent.get_version"></a>
-  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/fake_useragent/get_version.py" type="text/plain"><tt>fake_useragent.get_version</tt></a>
-<span class="moduletype">SourceModule</span>  <div class="import">
-imports:
-    <a href="#fake_useragent">fake_useragent</a>
- &#8226;   <a href="#importlib">importlib</a>
- &#8226;   <a href="#importlib.metadata">importlib.metadata</a>
-
-  </div>
-  <div class="import">
-imported by:
-    <a href="#fake_useragent">fake_useragent</a>
-
-  </div>
-
-</div>
-
-<div class="node">
-  <a name="fake_useragent.log"></a>
-  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/fake_useragent/log.py" type="text/plain"><tt>fake_useragent.log</tt></a>
-<span class="moduletype">SourceModule</span>  <div class="import">
-imports:
-    <a href="#fake_useragent">fake_useragent</a>
- &#8226;   <a href="#logging">logging</a>
-
-  </div>
-  <div class="import">
-imported by:
-    <a href="#fake_useragent.fake">fake_useragent.fake</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
-
-  </div>
-
-</div>
-
-<div class="node">
-  <a name="fake_useragent.utils"></a>
-  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/fake_useragent/utils.py" type="text/plain"><tt>fake_useragent.utils</tt></a>
-<span class="moduletype">SourceModule</span>  <div class="import">
-imports:
-    <a href="#fake_useragent">fake_useragent</a>
- &#8226;   <a href="#fake_useragent.errors">fake_useragent.errors</a>
- &#8226;   <a href="#fake_useragent.log">fake_useragent.log</a>
- &#8226;   <a href="#importlib.resources">importlib.resources</a>
- &#8226;   <a href="#importlib_resources">importlib_resources</a>
- &#8226;   <a href="#json">json</a>
- &#8226;   <a href="#pathlib">pathlib</a>
- &#8226;   <a href="#sys">sys</a>
- &#8226;   <a href="#typing">typing</a>
-
-  </div>
-  <div class="import">
-imported by:
-    <a href="#fake_useragent.fake">fake_useragent.fake</a>
-
-  </div>
-
-</div>
-
-<div class="node">
   <a name="fapws"></a>
   <a target="code" href="" type="text/plain"><tt>fapws</tt></a>
 <span class="moduletype">MissingModule</span>  <div class="import">
@@ -15862,6 +15757,7 @@ imported by:
  &#8226;   <a href="#itsdangerous.signer">itsdangerous.signer</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
  &#8226;   <a href="#secrets">secrets</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#urllib3.util.ssl_">urllib3.util.ssl_</a>
  &#8226;   <a href="#werkzeug.security">werkzeug.security</a>
 
@@ -15877,6 +15773,7 @@ imports:
     <a href="#howlongtobeatpy.HTMLRequests">howlongtobeatpy.HTMLRequests</a>
  &#8226;   <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
  &#8226;   <a href="#howlongtobeatpy.HowLongToBeatEntry">howlongtobeatpy.HowLongToBeatEntry</a>
+ &#8226;   <a href="#howlongtobeatpy._version">howlongtobeatpy._version</a>
 
   </div>
   <div class="import">
@@ -15886,6 +15783,7 @@ imported by:
  &#8226;   <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
  &#8226;   <a href="#howlongtobeatpy.HowLongToBeatEntry">howlongtobeatpy.HowLongToBeatEntry</a>
  &#8226;   <a href="#howlongtobeatpy.JSONResultParser">howlongtobeatpy.JSONResultParser</a>
+ &#8226;   <a href="#howlongtobeatpy._version">howlongtobeatpy._version</a>
  &#8226;   <a href="#playtime_providers">playtime_providers</a>
  &#8226;   <a href="#steamdial.py">steamdial.py</a>
 
@@ -15919,19 +15817,21 @@ imports:
     <a href="#aiohttp">aiohttp</a>
  &#8226;   <a href="#bs4">bs4</a>
  &#8226;   <a href="#enum">enum</a>
- &#8226;   <a href="#fake_useragent">fake_useragent</a>
  &#8226;   <a href="#howlongtobeatpy">howlongtobeatpy</a>
  &#8226;   <a href="#howlongtobeatpy.CustomLogger">howlongtobeatpy.CustomLogger</a>
+ &#8226;   <a href="#howlongtobeatpy._version">howlongtobeatpy._version</a>
  &#8226;   <a href="#json">json</a>
  &#8226;   <a href="#re">re</a>
  &#8226;   <a href="#requests">requests</a>
  &#8226;   <a href="#time">time</a>
+ &#8226;   <a href="#urllib.parse">urllib.parse</a>
 
   </div>
   <div class="import">
 imported by:
     <a href="#howlongtobeatpy">howlongtobeatpy</a>
  &#8226;   <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
+ &#8226;   <a href="#playtime_providers">playtime_providers</a>
 
   </div>
 
@@ -15942,11 +15842,9 @@ imported by:
   <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/howlongtobeatpy/HowLongToBeat.py" type="text/plain"><tt>howlongtobeatpy.HowLongToBeat</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
-    <a href="#asyncio">asyncio</a>
- &#8226;   <a href="#howlongtobeatpy">howlongtobeatpy</a>
+    <a href="#howlongtobeatpy">howlongtobeatpy</a>
  &#8226;   <a href="#howlongtobeatpy.HTMLRequests">howlongtobeatpy.HTMLRequests</a>
  &#8226;   <a href="#howlongtobeatpy.JSONResultParser">howlongtobeatpy.JSONResultParser</a>
- &#8226;   <a href="#platform">platform</a>
 
   </div>
   <div class="import">
@@ -15991,6 +15889,23 @@ imports:
   <div class="import">
 imported by:
     <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="howlongtobeatpy._version"></a>
+  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/.venv-build/Lib/site-packages/howlongtobeatpy/_version.py" type="text/plain"><tt>howlongtobeatpy._version</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#howlongtobeatpy">howlongtobeatpy</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#howlongtobeatpy">howlongtobeatpy</a>
+ &#8226;   <a href="#howlongtobeatpy.HTMLRequests">howlongtobeatpy.HTMLRequests</a>
 
   </div>
 
@@ -16115,6 +16030,7 @@ imported by:
     <a href="#bottle">bottle</a>
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#http.server">http.server</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#urllib3.connection">urllib3.connection</a>
  &#8226;   <a href="#urllib3.contrib.emscripten.connection">urllib3.contrib.emscripten.connection</a>
@@ -16407,7 +16323,6 @@ imported by:
  &#8226;   <a href="#cffi._imp_emulation">cffi._imp_emulation</a>
  &#8226;   <a href="#charset_normalizer.cd">charset_normalizer.cd</a>
  &#8226;   <a href="#charset_normalizer.utils">charset_normalizer.utils</a>
- &#8226;   <a href="#fake_useragent.get_version">fake_useragent.get_version</a>
  &#8226;   <a href="#flask.cli">flask.cli</a>
  &#8226;   <a href="#importlib">importlib</a>
  &#8226;   <a href="#importlib._abc">importlib._abc</a>
@@ -16608,7 +16523,6 @@ imported by:
     <a href="#attr">attr</a>
  &#8226;   <a href="#click">click</a>
  &#8226;   <a href="#click.decorators">click.decorators</a>
- &#8226;   <a href="#fake_useragent.get_version">fake_useragent.get_version</a>
  &#8226;   <a href="#flask">flask</a>
  &#8226;   <a href="#flask.cli">flask.cli</a>
  &#8226;   <a href="#flask.testing">flask.testing</a>
@@ -16622,6 +16536,7 @@ imported by:
  &#8226;   <a href="#importlib.metadata._text">importlib.metadata._text</a>
  &#8226;   <a href="#itsdangerous">itsdangerous</a>
  &#8226;   <a href="#markupsafe">markupsafe</a>
+ &#8226;   <a href="#playtime_providers">playtime_providers</a>
  &#8226;   <a href="#setuptools._importlib">setuptools._importlib</a>
  &#8226;   <a href="#urllib3.http2">urllib3.http2</a>
  &#8226;   <a href="#werkzeug.serving">werkzeug.serving</a>
@@ -16775,7 +16690,6 @@ imports:
   <div class="import">
 imported by:
     <a href="#certifi.core">certifi.core</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
  &#8226;   <a href="#importlib.resources">importlib.resources</a>
  &#8226;   <a href="#importlib.resources._adapters">importlib.resources._adapters</a>
  &#8226;   <a href="#importlib.resources._common">importlib.resources._common</a>
@@ -16985,8 +16899,7 @@ imported by:
   <a target="code" href="" type="text/plain"><tt>importlib_resources</tt></a>
 <span class="moduletype">MissingModule</span>  <div class="import">
 imported by:
-    <a href="#fake_useragent.utils">fake_useragent.utils</a>
- &#8226;   <a href="#setuptools._vendor.jaraco.text">setuptools._vendor.jaraco.text</a>
+    <a href="#setuptools._vendor.jaraco.text">setuptools._vendor.jaraco.text</a>
 
   </div>
 
@@ -17137,6 +17050,7 @@ imported by:
  &#8226;   <a href="#jinja2.bccache">jinja2.bccache</a>
  &#8226;   <a href="#jinja2.compiler">jinja2.compiler</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#lzma">lzma</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
  &#8226;   <a href="#multiprocessing.popen_forkserver">multiprocessing.popen_forkserver</a>
@@ -17163,6 +17077,7 @@ imported by:
  &#8226;   <a href="#setuptools.config._validate_pyproject.error_reporting">setuptools.config._validate_pyproject.error_reporting</a>
  &#8226;   <a href="#setuptools.dist">setuptools.dist</a>
  &#8226;   <a href="#shlex">shlex</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#socket">socket</a>
  &#8226;   <a href="#socketserver">socketserver</a>
  &#8226;   <a href="#steamdial.py">steamdial.py</a>
@@ -18275,7 +18190,6 @@ imported by:
  &#8226;   <a href="#charset_normalizer.models">charset_normalizer.models</a>
  &#8226;   <a href="#clr_loader.util.runtime_spec">clr_loader.util.runtime_spec</a>
  &#8226;   <a href="#completionist_overrides">completionist_overrides</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
  &#8226;   <a href="#flask.config">flask.config</a>
  &#8226;   <a href="#flask.json">flask.json</a>
  &#8226;   <a href="#flask.json.provider">flask.json.provider</a>
@@ -18288,12 +18202,14 @@ imported by:
  &#8226;   <a href="#json.decoder">json.decoder</a>
  &#8226;   <a href="#json.encoder">json.encoder</a>
  &#8226;   <a href="#json.scanner">json.scanner</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#missing_playtime_log">missing_playtime_log</a>
  &#8226;   <a href="#multiprocessing.resource_tracker">multiprocessing.resource_tracker</a>
  &#8226;   <a href="#owned_games_cache">owned_games_cache</a>
  &#8226;   <a href="#pdb">pdb</a>
  &#8226;   <a href="#requests.compat">requests.compat</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools._vendor.importlib_metadata">setuptools._vendor.importlib_metadata</a>
  &#8226;   <a href="#setuptools.config._validate_pyproject.error_reporting">setuptools.config._validate_pyproject.error_reporting</a>
  &#8226;   <a href="#setuptools.msvc">setuptools.msvc</a>
@@ -18416,6 +18332,7 @@ imports:
  &#8226;   <a href="#completionist_overrides">completionist_overrides</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#models">models</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#steam_parser">steam_parser</a>
  &#8226;   <a href="#threading">threading</a>
  &#8226;   <a href="#typing">typing</a>
@@ -18534,13 +18451,14 @@ imported by:
  &#8226;   <a href="#concurrent.futures._base">concurrent.futures._base</a>
  &#8226;   <a href="#dotenv.main">dotenv.main</a>
  &#8226;   <a href="#enrichment">enrichment</a>
- &#8226;   <a href="#fake_useragent.log">fake_useragent.log</a>
  &#8226;   <a href="#flask.logging">flask.logging</a>
  &#8226;   <a href="#flask.sansio.app">flask.sansio.app</a>
  &#8226;   <a href="#hashlib">hashlib</a>
  &#8226;   <a href="#howlongtobeatpy.CustomLogger">howlongtobeatpy.CustomLogger</a>
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#jinja2.runtime">jinja2.runtime</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_game_service">manual_game_service</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#missing_playtime_log">missing_playtime_log</a>
@@ -18551,6 +18469,7 @@ imported by:
  &#8226;   <a href="#playtime_providers">playtime_providers</a>
  &#8226;   <a href="#pyi_splash">pyi_splash</a>
  &#8226;   <a href="#requests">requests</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools._distutils._log">setuptools._distutils._log</a>
  &#8226;   <a href="#setuptools._distutils.cmd">setuptools._distutils.cmd</a>
  &#8226;   <a href="#setuptools._distutils.compilers.logging">setuptools._distutils.compilers.logging</a>
@@ -18600,6 +18519,66 @@ imported by:
  &#8226;   <a href="#webview.util">webview.util</a>
  &#8226;   <a href="#webview.window">webview.window</a>
  &#8226;   <a href="#werkzeug._internal">werkzeug._internal</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="logging.handlers"></a>
+  <a target="code" href="///C:/Python314/Lib/logging/handlers.py" type="text/plain"><tt>logging.handlers</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#base64">base64</a>
+ &#8226;   <a href="#copy">copy</a>
+ &#8226;   <a href="#email.message">email.message</a>
+ &#8226;   <a href="#email.utils">email.utils</a>
+ &#8226;   <a href="#http.client">http.client</a>
+ &#8226;   <a href="#io">io</a>
+ &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#os">os</a>
+ &#8226;   <a href="#pickle">pickle</a>
+ &#8226;   <a href="#queue">queue</a>
+ &#8226;   <a href="#re">re</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
+ &#8226;   <a href="#socket">socket</a>
+ &#8226;   <a href="#ssl">ssl</a>
+ &#8226;   <a href="#struct">struct</a>
+ &#8226;   <a href="#threading">threading</a>
+ &#8226;   <a href="#time">time</a>
+ &#8226;   <a href="#urllib.parse">urllib.parse</a>
+ &#8226;   <a href="#win32evtlog">win32evtlog</a>
+ &#8226;   <a href="#win32evtlogutil">win32evtlogutil</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#steamdial.py">steamdial.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="lookup_failure_log"></a>
+  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/lookup_failure_log.py" type="text/plain"><tt>lookup_failure_log</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#__future__">__future__</a>
+ &#8226;   <a href="#collections">collections</a>
+ &#8226;   <a href="#json">json</a>
+ &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#os">os</a>
+ &#8226;   <a href="#pathlib">pathlib</a>
+ &#8226;   <a href="#sys">sys</a>
+ &#8226;   <a href="#threading">threading</a>
+ &#8226;   <a href="#time">time</a>
+ &#8226;   <a href="#typing">typing</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#steamdial.py">steamdial.py</a>
 
   </div>
 
@@ -20224,6 +20203,8 @@ imported by:
  &#8226;   <a href="#linecache">linecache</a>
  &#8226;   <a href="#locale">locale</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#lzma">lzma</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#mimetypes">mimetypes</a>
@@ -20272,6 +20253,7 @@ imported by:
  &#8226;   <a href="#requests.sessions">requests.sessions</a>
  &#8226;   <a href="#requests.utils">requests.utils</a>
  &#8226;   <a href="#runpy">runpy</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools">setuptools</a>
  &#8226;   <a href="#setuptools._core_metadata">setuptools._core_metadata</a>
  &#8226;   <a href="#setuptools._distutils.archive_util">setuptools._distutils.archive_util</a>
@@ -20933,18 +20915,19 @@ imported by:
  &#8226;   <a href="#clr_loader.util.runtime_spec">clr_loader.util.runtime_spec</a>
  &#8226;   <a href="#completionist_overrides">completionist_overrides</a>
  &#8226;   <a href="#dotenv.main">dotenv.main</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
  &#8226;   <a href="#flask.sansio.scaffold">flask.sansio.scaffold</a>
  &#8226;   <a href="#importlib.metadata">importlib.metadata</a>
  &#8226;   <a href="#importlib.resources._common">importlib.resources._common</a>
  &#8226;   <a href="#importlib.resources.abc">importlib.resources.abc</a>
  &#8226;   <a href="#importlib.resources.readers">importlib.resources.readers</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#missing_playtime_log">missing_playtime_log</a>
  &#8226;   <a href="#multidict">multidict</a>
  &#8226;   <a href="#owned_games_cache">owned_games_cache</a>
  &#8226;   <a href="#pathlib._os">pathlib._os</a>
  &#8226;   <a href="#pythonnet">pythonnet</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools._distutils.compilers.C.base">setuptools._distutils.compilers.C.base</a>
  &#8226;   <a href="#setuptools._distutils.compilers.C.cygwin">setuptools._distutils.compilers.C.cygwin</a>
  &#8226;   <a href="#setuptools._distutils.compilers.C.msvc">setuptools._distutils.compilers.C.msvc</a>
@@ -21081,6 +21064,7 @@ imported by:
  &#8226;   <a href="#concurrent.interpreters._queues">concurrent.interpreters._queues</a>
  &#8226;   <a href="#jinja2.bccache">jinja2.bccache</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#multiprocessing.reduction">multiprocessing.reduction</a>
  &#8226;   <a href="#tracemalloc">tracemalloc</a>
 
@@ -21152,7 +21136,6 @@ imported by:
  &#8226;   <a href="#attr._compat">attr._compat</a>
  &#8226;   <a href="#clr_loader.util.find">clr_loader.util.find</a>
  &#8226;   <a href="#flask.cli">flask.cli</a>
- &#8226;   <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
  &#8226;   <a href="#multidict._compat">multidict._compat</a>
  &#8226;   <a href="#packaging.markers">packaging.markers</a>
  &#8226;   <a href="#packaging.tags">packaging.tags</a>
@@ -21183,11 +21166,14 @@ imported by:
 imports:
     <a href="#__future__">__future__</a>
  &#8226;   <a href="#howlongtobeatpy">howlongtobeatpy</a>
+ &#8226;   <a href="#howlongtobeatpy.HTMLRequests">howlongtobeatpy.HTMLRequests</a>
  &#8226;   <a href="#howlongtobeatpy.HowLongToBeat">howlongtobeatpy.HowLongToBeat</a>
+ &#8226;   <a href="#importlib.metadata">importlib.metadata</a>
  &#8226;   <a href="#logging">logging</a>
  &#8226;   <a href="#models">models</a>
  &#8226;   <a href="#re">re</a>
  &#8226;   <a href="#requests">requests</a>
+ &#8226;   <a href="#threading">threading</a>
  &#8226;   <a href="#typing">typing</a>
 
   </div>
@@ -21757,6 +21743,7 @@ imported by:
     <a href="#concurrent.futures.process">concurrent.futures.process</a>
  &#8226;   <a href="#concurrent.futures.thread">concurrent.futures.thread</a>
  &#8226;   <a href="#concurrent.interpreters._queues">concurrent.interpreters._queues</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#multiprocessing.dummy">multiprocessing.dummy</a>
  &#8226;   <a href="#multiprocessing.dummy.connection">multiprocessing.dummy.connection</a>
  &#8226;   <a href="#multiprocessing.managers">multiprocessing.managers</a>
@@ -21817,7 +21804,6 @@ imported by:
  &#8226;   <a href="#click._compat">click._compat</a>
  &#8226;   <a href="#email.generator">email.generator</a>
  &#8226;   <a href="#email.utils">email.utils</a>
- &#8226;   <a href="#fake_useragent.fake">fake_useragent.fake</a>
  &#8226;   <a href="#jinja2.filters">jinja2.filters</a>
  &#8226;   <a href="#jinja2.utils">jinja2.utils</a>
  &#8226;   <a href="#secrets">secrets</a>
@@ -21947,6 +21933,7 @@ imported by:
  &#8226;   <a href="#json.scanner">json.scanner</a>
  &#8226;   <a href="#locale">locale</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#ntpath">ntpath</a>
  &#8226;   <a href="#packaging._manylinux">packaging._manylinux</a>
  &#8226;   <a href="#packaging._musllinux">packaging._musllinux</a>
@@ -22015,6 +22002,7 @@ imported by:
  &#8226;   <a href="#setuptools.extension">setuptools.extension</a>
  &#8226;   <a href="#setuptools.glob">setuptools.glob</a>
  &#8226;   <a href="#setuptools.wheel">setuptools.wheel</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#soupsieve.__meta__">soupsieve.__meta__</a>
  &#8226;   <a href="#soupsieve.css_match">soupsieve.css_match</a>
  &#8226;   <a href="#soupsieve.css_parser">soupsieve.css_parser</a>
@@ -22828,6 +22816,32 @@ imports:
 imported by:
     <a href="#multiprocessing.spawn">multiprocessing.spawn</a>
  &#8226;   <a href="#pdb">pdb</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="scan_failures"></a>
+  <a target="code" href="///G:/Games-data/CustomMods/Tools/SteamDial/scan_failures.py" type="text/plain"><tt>scan_failures</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#__future__">__future__</a>
+ &#8226;   <a href="#dataclasses">dataclasses</a>
+ &#8226;   <a href="#json">json</a>
+ &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#os">os</a>
+ &#8226;   <a href="#pathlib">pathlib</a>
+ &#8226;   <a href="#tempfile">tempfile</a>
+ &#8226;   <a href="#threading">threading</a>
+ &#8226;   <a href="#time">time</a>
+ &#8226;   <a href="#typing">typing</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#library_service">library_service</a>
+ &#8226;   <a href="#steamdial.py">steamdial.py</a>
 
   </div>
 
@@ -27203,6 +27217,34 @@ imported by:
 </div>
 
 <div class="node">
+  <a name="smtplib"></a>
+  <a target="code" href="///C:/Python314/Lib/smtplib.py" type="text/plain"><tt>smtplib</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#base64">base64</a>
+ &#8226;   <a href="#copy">copy</a>
+ &#8226;   <a href="#datetime">datetime</a>
+ &#8226;   <a href="#email.base64mime">email.base64mime</a>
+ &#8226;   <a href="#email.generator">email.generator</a>
+ &#8226;   <a href="#email.message">email.message</a>
+ &#8226;   <a href="#email.utils">email.utils</a>
+ &#8226;   <a href="#hmac">hmac</a>
+ &#8226;   <a href="#io">io</a>
+ &#8226;   <a href="#re">re</a>
+ &#8226;   <a href="#socket">socket</a>
+ &#8226;   <a href="#ssl">ssl</a>
+ &#8226;   <a href="#sys">sys</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#logging.handlers">logging.handlers</a>
+
+  </div>
+
+</div>
+
+<div class="node">
   <a name="socket"></a>
   <a target="code" href="///C:/Python314/Lib/socket.py" type="text/plain"><tt>socket</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
@@ -27242,6 +27284,7 @@ imported by:
  &#8226;   <a href="#ftplib">ftplib</a>
  &#8226;   <a href="#http.client">http.client</a>
  &#8226;   <a href="#http.server">http.server</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
  &#8226;   <a href="#multiprocessing.forkserver">multiprocessing.forkserver</a>
  &#8226;   <a href="#multiprocessing.reduction">multiprocessing.reduction</a>
@@ -27250,6 +27293,7 @@ imported by:
  &#8226;   <a href="#platform">platform</a>
  &#8226;   <a href="#requests.adapters">requests.adapters</a>
  &#8226;   <a href="#requests.utils">requests.utils</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#socketserver">socketserver</a>
  &#8226;   <a href="#ssl">ssl</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
@@ -27608,8 +27652,10 @@ imported by:
  &#8226;   <a href="#ftplib">ftplib</a>
  &#8226;   <a href="#http.client">http.client</a>
  &#8226;   <a href="#http.server">http.server</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#requests">requests</a>
  &#8226;   <a href="#setuptools.config._validate_pyproject.formats">setuptools.config._validate_pyproject.formats</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#urllib3">urllib3</a>
  &#8226;   <a href="#urllib3._base_connection">urllib3._base_connection</a>
@@ -27843,6 +27889,7 @@ imported by:
  &#8226;   <a href="#gettext">gettext</a>
  &#8226;   <a href="#gzip">gzip</a>
  &#8226;   <a href="#itsdangerous.encoding">itsdangerous.encoding</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
  &#8226;   <a href="#multiprocessing.forkserver">multiprocessing.forkserver</a>
  &#8226;   <a href="#multiprocessing.shared_memory">multiprocessing.shared_memory</a>
@@ -28063,7 +28110,6 @@ imported by:
  &#8226;   <a href="#encodings.utf_16">encodings.utf_16</a>
  &#8226;   <a href="#encodings.utf_32">encodings.utf_32</a>
  &#8226;   <a href="#enum">enum</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
  &#8226;   <a href="#flask.app">flask.app</a>
  &#8226;   <a href="#flask.cli">flask.cli</a>
  &#8226;   <a href="#flask.ctx">flask.ctx</a>
@@ -28093,6 +28139,7 @@ imported by:
  &#8226;   <a href="#linecache">linecache</a>
  &#8226;   <a href="#locale">locale</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#mimetypes">mimetypes</a>
  &#8226;   <a href="#multidict._multidict_py">multidict._multidict_py</a>
  &#8226;   <a href="#multiprocessing">multiprocessing</a>
@@ -28203,6 +28250,7 @@ imported by:
  &#8226;   <a href="#shlex">shlex</a>
  &#8226;   <a href="#shutil">shutil</a>
  &#8226;   <a href="#site">site</a>
+ &#8226;   <a href="#smtplib">smtplib</a>
  &#8226;   <a href="#socket">socket</a>
  &#8226;   <a href="#socketserver">socketserver</a>
  &#8226;   <a href="#ssl">ssl</a>
@@ -28392,6 +28440,7 @@ imported by:
  &#8226;   <a href="#owned_games_cache">owned_games_cache</a>
  &#8226;   <a href="#pdb">pdb</a>
  &#8226;   <a href="#requests.utils">requests.utils</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools._core_metadata">setuptools._core_metadata</a>
  &#8226;   <a href="#setuptools._distutils.compilers.C.base">setuptools._distutils.compilers.C.base</a>
  &#8226;   <a href="#setuptools._distutils.compilers.C.msvc">setuptools._distutils.compilers.C.msvc</a>
@@ -28520,6 +28569,8 @@ imported by:
  &#8226;   <a href="#jinja2.utils">jinja2.utils</a>
  &#8226;   <a href="#library_service">library_service</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#missing_playtime_log">missing_playtime_log</a>
  &#8226;   <a href="#multidict._multidict_py">multidict._multidict_py</a>
@@ -28538,10 +28589,12 @@ imported by:
  &#8226;   <a href="#new_games_watcher">new_games_watcher</a>
  &#8226;   <a href="#owned_games_cache">owned_games_cache</a>
  &#8226;   <a href="#pdb">pdb</a>
+ &#8226;   <a href="#playtime_providers">playtime_providers</a>
  &#8226;   <a href="#pydoc">pydoc</a>
  &#8226;   <a href="#queue">queue</a>
  &#8226;   <a href="#requests.auth">requests.auth</a>
  &#8226;   <a href="#requests.cookies">requests.cookies</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#socketserver">socketserver</a>
  &#8226;   <a href="#soupsieve.css_parser">soupsieve.css_parser</a>
  &#8226;   <a href="#steamdial.py">steamdial.py</a>
@@ -28708,6 +28761,8 @@ imported by:
  &#8226;   <a href="#http.server">http.server</a>
  &#8226;   <a href="#itsdangerous.timed">itsdangerous.timed</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#multiprocessing.connection">multiprocessing.connection</a>
  &#8226;   <a href="#multiprocessing.managers">multiprocessing.managers</a>
  &#8226;   <a href="#multiprocessing.pool">multiprocessing.pool</a>
@@ -28721,6 +28776,7 @@ imported by:
  &#8226;   <a href="#requests.auth">requests.auth</a>
  &#8226;   <a href="#requests.cookies">requests.cookies</a>
  &#8226;   <a href="#requests.sessions">requests.sessions</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools._vendor.backports.tarfile">setuptools._vendor.backports.tarfile</a>
  &#8226;   <a href="#setuptools._vendor.jaraco.functools">setuptools._vendor.jaraco.functools</a>
  &#8226;   <a href="#setuptools._vendor.more_itertools.more">setuptools._vendor.more_itertools.more</a>
@@ -29304,8 +29360,6 @@ imported by:
  &#8226;   <a href="#dotenv.parser">dotenv.parser</a>
  &#8226;   <a href="#dotenv.variables">dotenv.variables</a>
  &#8226;   <a href="#enrichment">enrichment</a>
- &#8226;   <a href="#fake_useragent.fake">fake_useragent.fake</a>
- &#8226;   <a href="#fake_useragent.utils">fake_useragent.utils</a>
  &#8226;   <a href="#flask">flask</a>
  &#8226;   <a href="#flask.app">flask.app</a>
  &#8226;   <a href="#flask.blueprints">flask.blueprints</a>
@@ -29362,6 +29416,7 @@ imported by:
  &#8226;   <a href="#jinja2.utils">jinja2.utils</a>
  &#8226;   <a href="#jinja2.visitor">jinja2.visitor</a>
  &#8226;   <a href="#library_service">library_service</a>
+ &#8226;   <a href="#lookup_failure_log">lookup_failure_log</a>
  &#8226;   <a href="#manual_game_service">manual_game_service</a>
  &#8226;   <a href="#manual_games">manual_games</a>
  &#8226;   <a href="#markupsafe">markupsafe</a>
@@ -29409,6 +29464,7 @@ imported by:
  &#8226;   <a href="#requests.sessions">requests.sessions</a>
  &#8226;   <a href="#requests.structures">requests.structures</a>
  &#8226;   <a href="#requests.utils">requests.utils</a>
+ &#8226;   <a href="#scan_failures">scan_failures</a>
  &#8226;   <a href="#setuptools">setuptools</a>
  &#8226;   <a href="#setuptools._distutils._dataclass">setuptools._distutils._dataclass</a>
  &#8226;   <a href="#setuptools._distutils._modified">setuptools._distutils._modified</a>
@@ -29803,10 +29859,12 @@ imported by:
  &#8226;   <a href="#email.utils">email.utils</a>
  &#8226;   <a href="#flask.app">flask.app</a>
  &#8226;   <a href="#flask.testing">flask.testing</a>
+ &#8226;   <a href="#howlongtobeatpy.HTMLRequests">howlongtobeatpy.HTMLRequests</a>
  &#8226;   <a href="#http.client">http.client</a>
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#http.server">http.server</a>
  &#8226;   <a href="#jinja2.utils">jinja2.utils</a>
+ &#8226;   <a href="#logging.handlers">logging.handlers</a>
  &#8226;   <a href="#mimetypes">mimetypes</a>
  &#8226;   <a href="#pathlib">pathlib</a>
  &#8226;   <a href="#pydoc">pydoc</a>
@@ -34045,6 +34103,28 @@ imports:
 imported by:
     <a href="#setuptools._vendor.wheel.macosx_libfile">setuptools._vendor.wheel.macosx_libfile</a>
  &#8226;   <a href="#setuptools._vendor.wheel.wheelfile">setuptools._vendor.wheel.wheelfile</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="win32evtlog"></a>
+  <a target="code" href="" type="text/plain"><tt>win32evtlog</tt></a>
+<span class="moduletype">MissingModule</span>  <div class="import">
+imported by:
+    <a href="#logging.handlers">logging.handlers</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="win32evtlogutil"></a>
+  <a target="code" href="" type="text/plain"><tt>win32evtlogutil</tt></a>
+<span class="moduletype">MissingModule</span>  <div class="import">
+imported by:
+    <a href="#logging.handlers">logging.handlers</a>
 
   </div>
 

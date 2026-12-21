@@ -103,6 +103,7 @@
           <option value="hidden">Hidden games only</option>
           <option value="no-playtime">No completion estimate</option>
           <option value="no-thumbnail">No thumbnail</option>
+          <option value="scan-failed">Failed scan</option>
         </select>
         <select id="sort" class="px-3 py-2 rounded-lg bg-slate-900 border border-white/10">
           <option value="name">Sort: Name</option>
@@ -237,7 +238,10 @@
         </h3>
         <div class="mt-2 flex items-center justify-between text-sm">
           <span class="hours text-slate-300"></span>
-          <span class="source text-[11px] text-slate-500"></span>
+          <span class="flex items-center gap-1.5">
+            <span class="scan-failed hidden cursor-help text-[11px] text-rose-400">⚠ Scan failed</span>
+            <span class="source text-[11px] text-slate-500"></span>
+          </span>
         </div>
         <div class="progress-wrap hidden mt-2">
           <div class="progress-track h-1.5 bg-white/5 rounded-full overflow-hidden">
@@ -442,6 +446,7 @@
   // are independent, and a missing estimate must not read as "you never played this".
   function hoursText(g) {
     if (g.playtime_status === 'pending') return '⏳ Looking up…';
+    if (g.playtime_status === 'failed') return 'Lookup failed';
     const h = g[metric()];
     if (h == null) return 'Estimate unknown';
     return `⏱ ${fmtHours(h)}`;
@@ -522,6 +527,11 @@
     node.querySelector('.completed-icon').classList.toggle('hidden', !g.completed);
     node.querySelector('.hours').textContent = hoursText(g);
     if (g.playtime_source) node.querySelector('.source').textContent = g.playtime_source;
+    if (g.scan_failed) {
+      const tag = node.querySelector('.scan-failed');
+      tag.classList.remove('hidden');
+      tag.title = `Last playtime lookup failed; it will be retried on the next scan.\n${g.scan_error ?? ''}`.trim();
+    }
     const progress = progressInfo(g);
     const progressWrap = node.querySelector('.progress-wrap');
     if (progress) {
@@ -887,6 +897,7 @@
       case 'hidden': return !!g.hidden;
       case 'no-playtime': return g[metric()] == null;
       case 'no-thumbnail': return !hasThumbnail(g);
+      case 'scan-failed': return !!g.scan_failed;
       default: return true;
     }
   }
@@ -930,7 +941,8 @@
     const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
     $('progress-bar').style.width = `${pct}%`;
     $('progress-count').textContent = `${s.done} / ${s.total}`;
-    $('progress-label').textContent = s.offline ? `⚠ ${s.message}` : `Fetching playtimes… ${s.current ?? ''}`;
+    const failedNote = s.failed ? ` · ${s.failed} failed` : '';
+    $('progress-label').textContent = (s.offline ? `⚠ ${s.message}` : `Fetching playtimes… ${s.current ?? ''}`) + failedNote;
   }
 
   async function loadGames() {

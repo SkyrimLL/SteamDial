@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
 from typing import Optional, Protocol, Sequence
 
 import requests
@@ -12,8 +13,60 @@ from models import PlaytimeEstimate
 log = logging.getLogger(__name__)
 
 
+def describe_failure(provider: str, message: str, cause: Optional[BaseException] = None,
+                     http_status: Optional[int] = None) -> dict:
+    """Classifies a source failure for later analysis (throttling vs. outage vs. API change)."""
+    status = http_status
+    retry_after = None
+    response = getattr(cause, "response", None)
+    if status is None and response is not None and getattr(response, "status_code", None) is not None:
+        status = int(response.status_code)
+        retry_after = response.headers.get("Retry-After") if getattr(response, "headers", None) else None
+    if status == 429:
+        kind = "throttled"
+    elif status is not None and status >= 500:
+        kind = "server_error"
+    elif status is not None:
+        kind = "http_error"
+    elif cause is None:
+        kind = "no_response"
+    elif isinstance(cause, ValueError):
+        # Checked before OSError: requests' JSONDecodeError is both. The source answered, just
+        # not with what the client expected — typically a site/API change.
+        kind = "bad_response"
+    elif isinstance(cause, (requests.Timeout, TimeoutError)):
+        kind = "timeout"
+    elif isinstance(cause, (requests.ConnectionError, ConnectionError, OSError)):
+        kind = "connection"
+    else:
+        kind = "error"
+    return {
+        "provider": provider,
+        "kind": kind,
+        "error_type": type(cause).__name__ if cause is not None else None,
+        "http_status": status,
+        "retry_after": retry_after,
+        "message": message,
+    }
+
+
 class LookupUnavailable(Exception):
-    """Source could not be reached; the result must not be cached as 'not found'."""
+    """Source could not be reached; the result must not be cached as 'not found'.
+
+    `details` holds one `describe_failure` dict per source that failed.
+    """
+
+    def __init__(self, message: str, *, provider: Optional[str] = None,
+                 cause: Optional[BaseException] = None, http_status: Optional[int] = None,
+                 details: Optional[list[dict]] = None):
+        super().__init__(message)
+        if details is None:
+            details = [describe_failure(provider, message, cause, http_status)] if provider else []
+        self.details = details
+
+    @property
+    def throttled(self) -> bool:
+        return any(detail.get("kind") == "throttled" for detail in self.details)
 
 
 class PlaytimeProvider(Protocol):
@@ -50,16 +103,69 @@ def title_variants(title: str) -> list[str]:
     return variants
 
 
+class _HttpStatusCapture(logging.Handler):
+    """Collects the HTTP status codes `howlongtobeatpy` only reports through its debug log.
+
+    The library turns any non-200 answer (e.g. 429 on the auth token, then 403 on the search)
+    into a bare `None`, so this is the only way to tell throttling from other failures.
+    """
+
+    _PATTERN = re.compile(r"bad request (\d{3})")
+
+    def __init__(self):
+        super().__init__(level=logging.DEBUG)
+        self._local = threading.local()
+
+    def reset(self) -> None:
+        self._local.statuses = []
+
+    def statuses(self) -> list[int]:
+        return list(getattr(self._local, "statuses", []))
+
+    def emit(self, record: logging.LogRecord) -> None:
+        match = self._PATTERN.search(record.getMessage())
+        if match:
+            self._local.statuses = self.statuses() + [int(match.group(1))]
+
+
+def _hltb_library_logger() -> logging.Logger:
+    try:
+        from howlongtobeatpy.HTMLRequests import HTMLRequests
+        custom = getattr(HTMLRequests, "CUSTOM_LOGGER", None)
+        if isinstance(custom, logging.Logger):
+            return custom
+    except ImportError:
+        pass
+    return logging.getLogger("__howlongtobeatpy__")
+
+
 class HowLongToBeatProvider:
     """Adapter over the `howlongtobeatpy` package."""
 
     name = "howlongtobeat"
 
-    def __init__(self, min_similarity: float = 0.55):
+    def __init__(self, min_similarity: float = 0.55, client=None):
         from howlongtobeatpy import HowLongToBeat  # deferred so the app still starts without it
 
-        self._client = HowLongToBeat()
+        # HLTB site changes break older client versions, so record which one this run uses.
+        try:
+            from importlib.metadata import version
+            log.info("Using howlongtobeatpy %s", version("howlongtobeatpy"))
+        except Exception:
+            pass
+        self._client = client if client is not None else HowLongToBeat()
         self._min_similarity = min_similarity
+        self._status_capture = _HttpStatusCapture()
+        _hltb_library_logger().addHandler(self._status_capture)
+
+    def _failed_request(self) -> LookupUnavailable:
+        statuses = self._status_capture.statuses()
+        if not statuses:
+            return LookupUnavailable("HLTB request failed (no response)", provider=self.name)
+        # A 429 anywhere in the exchange is the root cause even if a later step reports 403.
+        status = 429 if 429 in statuses else statuses[-1]
+        codes = ", ".join(str(code) for code in statuses)
+        return LookupUnavailable(f"HLTB request failed (HTTP {codes})", provider=self.name, http_status=status)
 
     def lookup(self, appid: int, title: str) -> Optional[PlaytimeEstimate]:
         # Collect candidates across all title variants rather than stopping at the first
@@ -68,12 +174,14 @@ class HowLongToBeatProvider:
         # later variant would have found the real game with a much higher similarity.
         best = None
         for variant in title_variants(title):
+            self._status_capture.reset()
             try:
                 results = self._client.search(variant)
             except Exception as exc:  # third-party lib raises assorted network/parse errors
-                raise LookupUnavailable(f"HLTB error: {exc}") from exc
+                raise LookupUnavailable(f"HLTB error: {type(exc).__name__}: {exc}",
+                                        provider=self.name, cause=exc) from exc
             if results is None:
-                raise LookupUnavailable("HLTB request failed")
+                raise self._failed_request()
             candidate = max(results, key=lambda r: r.similarity, default=None)
             if candidate is not None and (best is None or candidate.similarity > best.similarity):
                 best = candidate
@@ -111,7 +219,8 @@ class SteamSpyProvider:
             resp.raise_for_status()
             data = resp.json()
         except (requests.RequestException, ValueError) as exc:
-            raise LookupUnavailable(f"SteamSpy error: {exc}") from exc
+            raise LookupUnavailable(f"SteamSpy error: {type(exc).__name__}: {exc}",
+                                    provider=self.name, cause=exc) from exc
 
         minutes = data.get("median_forever") or data.get("average_forever") or 0
         if not minutes:
@@ -132,18 +241,21 @@ class ChainedPlaytimeProvider:
         self._providers = list(providers)
 
     def lookup(self, appid: int, title: str) -> Optional[PlaytimeEstimate]:
-        unavailable: list[str] = []
+        failures: list[LookupUnavailable] = []
         for provider in self._providers:
             try:
                 result = provider.lookup(appid, title)
             except LookupUnavailable as exc:
                 log.debug("%s unavailable for %s: %s", provider.name, title, exc)
-                unavailable.append(provider.name)
+                failures.append(exc)
                 continue
             if result is not None:
                 return result
-        if unavailable:
-            raise LookupUnavailable(f"Sources unreachable: {', '.join(unavailable)}")
+        if failures:
+            raise LookupUnavailable(
+                "; ".join(str(exc) for exc in failures),
+                details=[detail for exc in failures for detail in exc.details],
+            )
         return None
 
 

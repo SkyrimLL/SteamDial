@@ -128,7 +128,8 @@ Your edits are stored in `data/user_overrides.json` and survive rescans and rest
 
 - **Search** — filter the library by game name.
 - **Status dropdown** — show all games, or narrow to Installed, Not installed, Local games
-  (added by me), Completed games only, Hidden games only, No completion estimate, or No thumbnail.
+  (added by me), Completed games only, Hidden games only, No completion estimate, No thumbnail,
+  or Failed scan.
   **Local games (added by me)** lists only
   the titles you added yourself (see above), which makes them easy to find again in a large
   library. **Completed games only** and **Hidden games only** are deliberate "show me what's
@@ -138,7 +139,16 @@ Your edits are stored in `data/user_overrides.json` and survive rescans and rest
   time Steam tracked for you — that still shows underneath whenever it isn't zero. **No thumbnail**
   lists only the games whose artwork genuinely can't
   be found anywhere; shortly after startup it may still be settling while Steam Dial finishes
-  downloading the artwork it hasn't cached yet.
+  downloading the artwork it hasn't cached yet. **Failed scan** lists the games whose playtime
+  lookup failed during the last scan (network outage, an unreachable source, or a title that
+  tripped up a lookup); their cards carry a *⚠ Scan failed* tag whose tooltip shows the reason.
+  A failed game is skipped rather than stopping the scan, and is retried automatically (after
+  everything else) on the next scan — the tag clears once a lookup succeeds. If the network drops
+  mid-scan, Steam Dial pauses and retries a few times with growing waits before giving up until
+  the next scan. If HowLongToBeat rate-limits the scan (HTTP 429), the same game is retried after a
+  short wait and the scan slows down instead of tagging it. Tags are stored in `data/scan_failures.json`. Every failure is also recorded with its cause
+  (throttled, timeout, connection, bad response from a source, ...) in `data/lookup_failures.jsonl`,
+  and the app log goes to `data/steamdial.log`; `python lookup_failure_log.py` summarises them.
 - **Sort dropdown** — order by Name, Shortest/Longest first, Time left (shortest first), or
   Installed first.
 - **Playtime basis dropdown** — switch between Main Story, Main + Extra, and Completionist
