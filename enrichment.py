@@ -160,6 +160,16 @@ class PlaytimeEnrichmentService:
     def stop(self) -> None:
         self._stop.set()
 
+    def refresh_one(self, game: SteamGame) -> Tuple[bool, str]:
+        """Looks one game up right now, regardless of cache staleness, on the caller's thread.
+
+        Returns `(ok, reason)`; a failure is tagged in the failure log just like in a scan run.
+        """
+        outcome = self._lookup(game)
+        if not outcome.ok:
+            self._failures.record(game.appid, game.name, outcome.reason)
+        return outcome.ok, outcome.reason
+
     def _update(self, **changes) -> None:
         with self._lock:
             for key, value in changes.items():

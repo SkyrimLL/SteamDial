@@ -8,7 +8,7 @@ from typing import Optional, Protocol, Sequence
 
 import requests
 
-from models import PlaytimeEstimate
+from models import PRIMARY_PLAYTIME_SOURCE, PlaytimeEstimate
 
 log = logging.getLogger(__name__)
 
@@ -142,7 +142,7 @@ def _hltb_library_logger() -> logging.Logger:
 class HowLongToBeatProvider:
     """Adapter over the `howlongtobeatpy` package."""
 
-    name = "howlongtobeat"
+    name = PRIMARY_PLAYTIME_SOURCE
 
     def __init__(self, min_similarity: float = 0.55, client=None):
         from howlongtobeatpy import HowLongToBeat  # deferred so the app still starts without it

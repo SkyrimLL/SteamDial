@@ -116,6 +116,16 @@ class EnrichmentRecoveryTests(unittest.TestCase):
         self.assertEqual(provider.calls, [2, 1])
         self.assertEqual(self.failures.snapshot(), {})
 
+    def test_a_stale_fallback_estimate_is_rechecked_but_a_primary_source_one_is_not(self):
+        self.cache.put(1, "Game 1", PlaytimeEstimate(main_hours=1.5, source="steamspy"))
+        self.cache.put(2, "Game 2", PlaytimeEstimate(main_hours=3.0, source="howlongtobeat"))
+        upgraded = PlaytimeEstimate(main_hours=1.6, completionist_hours=4.1, source="howlongtobeat")
+        provider = ScriptedProvider([upgraded])
+        time.sleep(0.01)
+        self.run_to_end(self.service(provider, retry_missing_after_s=0), [game(1), game(2)])
+        self.assertEqual(provider.calls, [1])
+        self.assertEqual(self.cache.get(1).estimate.completionist_hours, 4.1)
+
     def test_a_rate_limited_game_is_retried_after_a_wait_and_the_run_slows_down(self):
         throttled = LookupUnavailable("HLTB request failed (HTTP 429, 403)", provider="scripted", http_status=429)
         provider = ScriptedProvider([throttled, PlaytimeEstimate(main_hours=2.0)])

@@ -16,7 +16,7 @@ import os
 import tempfile
 import threading
 from pathlib import Path
-from typing import Dict, List, Protocol
+from typing import Dict, List, Protocol, Tuple
 
 from models import SteamGame
 
@@ -120,6 +120,38 @@ class ManualGamesStore:
         games = [SteamGame(appid=appid, name=name, installed=False, manual=True)
                  for appid, name in entries]
         return sorted(games, key=lambda g: g.name.lower())
+
+    def snapshot(self) -> Dict[int, str]:
+        """Titles of every added game, keyed by AppID."""
+        with self._lock:
+            return dict(self._names)
+
+    def import_game(self, name: str, appid: int) -> Tuple[SteamGame, bool]:
+        """Restores a game from a backup, returning it and whether it was newly added.
+
+        A game with the same title is reused as-is, so its artwork and overrides land on it.
+        Otherwise the backed-up `appid` is kept when it's free, or a fresh one is allocated.
+        Raises `ValueError` for an unusable title.
+        """
+        title = self._clean_title(name)
+        with self._lock:
+            for existing_appid, existing in self._names.items():
+                if existing.lower() == title.lower():
+                    return SteamGame(appid=existing_appid, name=existing, installed=False, manual=True), False
+            previous_next = self._next_appid
+            if is_manual_appid(appid) and appid not in self._names:
+                self._next_appid = max(self._next_appid, appid + 1)
+            else:
+                appid, self._next_appid = self._next_appid, self._next_appid + 1
+            self._names[appid] = title
+            try:
+                self._flush()
+            except OSError as exc:
+                del self._names[appid]
+                self._next_appid = previous_next
+                log.error("Failed to write manual games %s: %s", self.path, exc)
+                raise
+        return SteamGame(appid=appid, name=title, installed=False, manual=True), True
 
     def add(self, name: str) -> SteamGame:
         """Registers a new game under a freshly allocated AppID.

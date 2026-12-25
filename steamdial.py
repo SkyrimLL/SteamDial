@@ -5,6 +5,7 @@ Run:  python steamdial.py [--steam-root F:\\Steam] [--port 5000] [--browser]
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import logging
 import logging.handlers
@@ -12,6 +13,7 @@ import math
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 from dotenv import dotenv_values, load_dotenv, set_key
@@ -21,6 +23,7 @@ from cache_manager import GameCache
 from actual_playtime_service import ActualPlaytimeService
 from completionist_overrides import CompletionistOverrides
 from enrichment import PlaytimeEnrichmentService
+from game_refresh_service import GameRefreshService
 from library_service import LibraryService
 from lookup_failure_log import LookupFailureLog
 from manual_game_service import ManualGameService
@@ -28,6 +31,7 @@ from manual_games import ManualGamesStore
 from missing_playtime_log import MissingPlaytimeLogger
 from new_games_watcher import NewGamesWatcher
 from owned_games_cache import OwnedGamesCache
+from override_archive import MAX_ARCHIVE_BYTES, OverrideArchiveError, OverrideArchiveService
 from playtime_providers import default_provider
 from recommender import PRESETS, PRESETS_BY_KEY, GameRecommender, TimeBudgetParser, TimeRange
 from scan_failures import ScanFailureLog
@@ -79,7 +83,9 @@ def create_app(
     new_games_watcher: NewGamesWatcher,
     thumbnail_warmup: ThumbnailWarmupService,
     steam_root_settings: SteamRootSettings,
+    override_archive: OverrideArchiveService | None = None,
     allow_fetch: bool = True,
+    game_refresh: GameRefreshService | None = None,
 ) -> Flask:
     app = Flask(
         __name__,
@@ -87,6 +93,8 @@ def create_app(
         static_folder=str(RESOURCE_DIR / "assets"),
         static_url_path="",
     )
+    if game_refresh is None:
+        game_refresh = GameRefreshService(library, scanner, enrichment, thumbnails)
 
     @app.get("/")
     def index():
@@ -158,15 +166,68 @@ def create_app(
         os.environ[STEAM_ROOT_ENV_VAR] = str(steam_root) if steam_root else ""
         return jsonify(ok=True, restart_required=True)
 
+    @app.get("/api/overrides/export")
+    def api_export_overrides():
+        """Downloads every custom thumbnail and override as one zip, for backup or another PC."""
+        if override_archive is None:
+            abort(404)
+        try:
+            data = override_archive.export()
+        except OSError:
+            log.exception("Failed to export overrides")
+            return jsonify(error="Could not build the override archive."), 500
+        name = f"steamdial-overrides-{time.strftime('%Y%m%d-%H%M%S')}.zip"
+        return send_file(io.BytesIO(data), mimetype="application/zip", as_attachment=True,
+                         download_name=name, max_age=0)
+
+    @app.post("/api/overrides/import")
+    def api_import_overrides():
+        """Merges an exported override archive into this install; archive entries win."""
+        if override_archive is None:
+            abort(404)
+        file = request.files.get("archive")
+        if file is None or not file.filename:
+            return jsonify(error="No archive file provided"), 400
+        data = file.read(MAX_ARCHIVE_BYTES + 1)
+        try:
+            summary = override_archive.import_archive(data)
+        except OverrideArchiveError as exc:
+            return jsonify(error=str(exc)), 400
+        except OSError:
+            log.exception("Failed to import override archive")
+            return jsonify(error="Could not save the imported data. Check available disk space and folder permissions."), 500
+        if summary.manual_games_added:
+            _after_manual_game_change()
+        return jsonify(ok=True, **summary.to_dict(), status=current_status())
+
     @app.post("/api/rescan")
     def api_rescan():
-        """Full rescan: re-discovers every game and force-refreshes cached times/thumbnails from
-        scratch, bypassing normal cache-staleness checks. Manual overrides are left untouched.
+        """Re-discovers every game, then force-refreshes cached times bypassing normal
+        cache-staleness checks. Manual overrides are left untouched.
+
+        `scope` "all" (default) re-looks-up every game and re-downloads all thumbnails from
+        scratch. `scope` "missing" only re-looks-up games with no time for `metric` (the same
+        set the "No completion estimate" filter shows) and only downloads missing thumbnails.
         """
+        data = request.get_json(silent=True) or {}
+        scope = data.get("scope", "all")
+        metric = data.get("metric", "completionist_hours")
+        if scope not in ("all", "missing"):
+            return jsonify(error=f"Unknown rescan scope '{scope}'"), 400
+        if metric not in GameRecommender.METRICS:
+            return jsonify(error=f"Unknown playtime metric '{metric}'"), 400
         games = library.rescan()
-        thumbnails.invalidate_cache()
+        if scope == "all":
+            thumbnails.invalidate_cache()
+            to_lookup = games
+        else:
+            thumbnails.retry_missing()
+            missing = {d["appid"] for d in library.game_dicts() if d.get(metric) is None}
+            to_lookup = [g for g in games if g.appid in missing]
         if allow_fetch:
-            enrichment.start(games, force=True)
+            enrichment.start(to_lookup, force=True)
+            # Resolving already-cached artwork is a no-op, so after a partial rescan this only
+            # downloads thumbnails that are still missing.
             thumbnail_warmup.start(g.appid for g in games if not g.manual)
         missing_playtime_log.refresh_async(games)
         new_games_watcher.clear()
@@ -301,6 +362,47 @@ def create_app(
             return jsonify(error="Could not save the thumbnail. Check available disk space and folder permissions."), 500
         return jsonify(ok=True, thumbnail=thumbnail_url(appid, path))
 
+    @app.get("/thumb/<int:appid>/override")
+    def thumbnail_override(appid: int):
+        """Serves only the user's custom thumbnail, so the thumbnail editor can preview it."""
+        path = thumbnails.override(appid) if appid > 0 else None
+        if path is None:
+            abort(404)
+        return send_file(path, max_age=0)
+
+    @app.delete("/api/thumbnail/<int:appid>/override")
+    def delete_thumbnail_override(appid: int):
+        """Drops the custom thumbnail so the game goes back to its regular artwork."""
+        if appid <= 0:
+            abort(404)
+        try:
+            removed = thumbnails.remove_override(appid)
+        except OSError:
+            log.exception("Failed to remove thumbnail override for app %s", appid)
+            return jsonify(error="Could not delete the custom thumbnail. Check folder permissions."), 500
+        if not removed:
+            return jsonify(error="This game has no custom thumbnail"), 404
+        path = thumbnails.local_only(appid)
+        return jsonify(ok=True, thumbnail=thumbnail_url(appid, path), has_thumbnail=path is not None)
+
+    @app.post("/api/game/<int:appid>/refresh")
+    def api_refresh_game(appid: int):
+        """Re-scans one game and force-refreshes its playtime estimate and artwork. Manual
+        overrides (edits and custom thumbnails) are left untouched and keep taking priority.
+        """
+        try:
+            result = game_refresh.refresh(appid, fetch=allow_fetch)
+        except KeyError:
+            return jsonify(error="That game isn't in the library"), 404
+        except OSError:
+            log.exception("Failed to refresh app %s", appid)
+            return jsonify(error="Could not save the refreshed data. Check available disk space and folder permissions."), 500
+        missing_playtime_log.refresh_async(library.games)
+        game = next((d for d in library.game_dicts() if d["appid"] == appid), None)
+        if game is not None:
+            add_thumbnail_info([game])
+        return jsonify(ok=True, game=game, online=allow_fetch, **result.to_dict(), status=current_status())
+
     @app.post("/api/game/<int:appid>/override")
     def api_game_override(appid: int):
         if appid <= 0:
@@ -429,6 +531,8 @@ def _start(args: argparse.Namespace, splash: SplashScreen) -> None:
     )
     # Deleting an added game must leave nothing behind under its AppID.
     manual_games = ManualGameService(manual_games_store, library, (user_overrides, thumbnails, cache, scan_failures))
+    override_archive = OverrideArchiveService(user_overrides, completionist_overrides, manual_games_store,
+                                              thumbnail_cache, library)
 
     splash.update_text("Scanning Steam library...")
     games = library.rescan()
@@ -449,7 +553,9 @@ def _start(args: argparse.Namespace, splash: SplashScreen) -> None:
 
     app = create_app(library, scanner, enrichment, TimeBudgetParser(), GameRecommender(), thumbnails,
                      missing_playtime_log, actual_playtime, user_overrides, manual_games,
-                     new_games_watcher, thumbnail_warmup, steam_root_settings, allow_fetch=not args.no_fetch)
+                     new_games_watcher, thumbnail_warmup, steam_root_settings, override_archive,
+                     allow_fetch=not args.no_fetch,
+                     game_refresh=GameRefreshService(library, scanner, enrichment, thumbnails))
 
     splash.update_text("Opening Steam Dial...")
     if args.browser:
@@ -493,6 +599,10 @@ def _run_in_window(app: Flask, host: str, port: int, splash: SplashScreen) -> No
         import ctypes
         # Gives the taskbar a distinct app identity, so it stops grouping/iconing this window under python.exe.
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SteamDial.App")
+
+    # pywebview cancels every download by default; enabling it shows a native Save dialog,
+    # which the Settings "Export overrides" button relies on.
+    webview.settings["ALLOW_DOWNLOADS"] = True
 
     server = threading.Thread(
         target=app.run, kwargs={"host": host, "port": port, "debug": False, "use_reloader": False}, daemon=True,

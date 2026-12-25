@@ -4,6 +4,9 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Optional
 
+# Source name of the authoritative playtime provider; hits from any other source are fallbacks.
+PRIMARY_PLAYTIME_SOURCE = "howlongtobeat"
+
 
 @dataclass(frozen=True)
 class SteamGame:
@@ -54,6 +57,11 @@ class CacheEntry:
     @property
     def found(self) -> bool:
         return self.estimate is not None and self.estimate.main_hours is not None
+
+    @property
+    def from_primary_source(self) -> bool:
+        """False for fallback hits (e.g. SteamSpy after a transient HLTB failure), which should be re-checked."""
+        return self.found and self.estimate.source == PRIMARY_PLAYTIME_SOURCE
 
     def to_dict(self) -> dict:
         return {

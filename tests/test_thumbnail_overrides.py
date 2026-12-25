@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 from recommender import GameRecommender, TimeBudgetParser
 from steamdial import create_app
 from thumbnail_cache import ThumbnailCache
+from thumbnail_providers import ThumbnailUnavailable
 from thumbnail_service import ThumbnailService
 
 
@@ -160,6 +161,39 @@ class ThumbnailOverrideTests(unittest.TestCase):
         self.assertEqual(response.status_code, 500)
         self.assertIn("Could not save", response.json["error"])
         self.assertNotIn("ok", response.json)
+
+    def test_override_preview_serves_only_the_custom_image(self):
+        self.assertEqual(self.client.get(f"/thumb/{APPID}/override").status_code, 404)
+        self.upload()
+        with self.client.get(f"/thumb/{APPID}/override") as image:
+            self.assertEqual(image.data, OVERRIDE_IMAGE)
+
+    def test_removing_override_falls_back_to_regular_artwork(self):
+        self.upload()
+        override_url = self.game()["thumbnail"]
+        response = self.client.delete(f"/api/thumbnail/{APPID}/override")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json["has_thumbnail"])
+        self.assertNotEqual(response.json["thumbnail"], override_url)
+        self.assertEqual(response.json["thumbnail"], self.game()["thumbnail"])
+        self.assertIsNone(self.cache.get_override(APPID))
+        with self.client.get(response.json["thumbnail"]) as image:
+            self.assertEqual(image.data, DEFAULT_IMAGE)
+        self.assertEqual(self.client.delete(f"/api/thumbnail/{APPID}/override").status_code, 404)
+
+    def test_refresh_replaces_downloaded_image_but_keeps_it_when_the_fetch_fails(self):
+        self.scanner.local_header_image.return_value = None
+        self.cache.store_image(APPID, DEFAULT_IMAGE)
+        self.provider.fetch.side_effect = ThumbnailUnavailable("offline")
+        self.assertEqual(self.thumbnails.refresh(APPID).read_bytes(), DEFAULT_IMAGE)
+        self.provider.fetch.side_effect = None
+        self.provider.fetch.return_value = b"\xff\xd8\xfffresh"
+        self.assertEqual(self.thumbnails.refresh(APPID).read_bytes(), b"\xff\xd8\xfffresh")
+
+    def test_refresh_keeps_the_override_in_front(self):
+        self.upload()
+        self.provider.fetch.return_value = b"\xff\xd8\xfffresh"
+        self.assertEqual(self.thumbnails.refresh(APPID).read_bytes(), OVERRIDE_IMAGE)
 
 
 if __name__ == "__main__":

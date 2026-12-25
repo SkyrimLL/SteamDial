@@ -64,7 +64,12 @@ are found, an orange **Scan new games** button appears next to **Rescan**; click
 just those games without re-scanning your whole library. Use **Rescan** instead if you've
 installed/uninstalled/hidden games and want to refresh the full list — this also re-checks
 for new playtime estimates and artwork in the background (shown by the progress bar under
-the search bar).
+the search bar). **Rescan** asks you to confirm and choose what to re-check:
+
+- **Only games without a completion time** — looks up again just the games with no estimate
+  for the selected *Playtime basis* (the ones the **No completion estimate** filter lists).
+  Thumbnails you already have are kept; only missing ones are downloaded.
+- **All games** — re-fetches every completion time and thumbnail from scratch.
 
 ## Adding a game Steam doesn't track
 
@@ -105,6 +110,10 @@ Saved replacements persist across sorting, filtering, recommendations, rescans, 
 They are stored in `thumbnails/overrides/` beside the script (or executable); replacing an
 image updates its URL so the browser does not reuse previously cached artwork.
 
+When a game already has a custom thumbnail, the editor shows it at the top along with a
+**Remove custom thumbnail** button, which deletes your image and puts the game's regular
+artwork back.
+
 ## Editing a game
 
 Hover over any game card and click the pencil (**Edit game**) icon on its artwork to open the
@@ -121,8 +130,25 @@ game editor, where you can:
   own figure everywhere play time is used: the "played" figure and progress bar on each card,
   "time left" sorting, and the automatic "completed" mark. Cards using a manual figure show
   it as *played (manual)*. Leave the field empty to go back to Steam's tracked play time.
+- **Refresh metadata** — re-scans just this game and refreshes it on the spot: its Steam
+  entry (title, installed/hidden state), its completion-time estimate (looked up again even if
+  cached) and its downloaded thumbnail. Your edits and custom thumbnail are kept and still take
+  priority. Games you added yourself only get the completion-time lookup; with `--no-fetch`
+  only Steam's local files are re-read.
 
 Your edits are stored in `data/user_overrides.json` and survive rescans and restarts.
+
+## Backing up and restoring your customisations
+
+The **Settings** panel (gear icon) has a **Back up custom thumbnails & overrides** section:
+
+- **Export to zip** saves one archive holding your custom thumbnails, game edits (hidden,
+  completed, completionist and play-time overrides), the completionist estimates filled in by
+  hand in `data/missing_completionist_override.json`, and the games you added yourself.
+- **Import archive…** merges an exported archive into this install. Entries in the archive
+  replace yours for the same game; everything else is kept. Added games are matched by title,
+  so their artwork and edits land on the right game even on another PC. Anything in the
+  archive that can't be used (a bad image, a malformed entry) is skipped and listed afterwards.
 
 ## Sorting and filtering
 
@@ -146,7 +172,10 @@ Your edits are stored in `data/user_overrides.json` and survive rescans and rest
   everything else) on the next scan — the tag clears once a lookup succeeds. If the network drops
   mid-scan, Steam Dial pauses and retries a few times with growing waits before giving up until
   the next scan. If HowLongToBeat rate-limits the scan (HTTP 429), the same game is retried after a
-  short wait and the scan slows down instead of tagging it. Tags are stored in `data/scan_failures.json`. Every failure is also recorded with its cause
+  short wait and the scan slows down instead of tagging it. If HowLongToBeat fails for a game but
+  the SteamSpy fallback answers, the game keeps SteamSpy's main-story figure only (no Main + Extra
+  or Completionist times); like games no source knew, it is looked up again on HowLongToBeat once
+  its cached entry is 30 days old (or immediately via **Rescan** → *Only games without a completion time* with the Completionist or Main + Extra basis selected). Tags are stored in `data/scan_failures.json`. Every failure is also recorded with its cause
   (throttled, timeout, connection, bad response from a source, ...) in `data/lookup_failures.jsonl`,
   and the app log goes to `data/steamdial.log`; `python lookup_failure_log.py` summarises them.
 - **Sort dropdown** — order by Name, Shortest/Longest first, Time left (shortest first), or

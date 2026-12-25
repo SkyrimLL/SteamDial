@@ -199,6 +199,7 @@ python steamdial.py --browser
 | [user_overrides.py](user_overrides.py) | Persists the edit panel's per-game hidden/completed/completionist-hours/play-time overrides to [user_overrides.json](data/user_overrides.json) |
 | [manual_games.py](manual_games.py) | Persists games added by hand to [manual_games.json](data/manual_games.json), assigning each an AppID above Steam's 32-bit range and never recycling one |
 | [manual_game_service.py](manual_game_service.py) | Add/rename/delete use cases for those games, keeping the loaded library in step and clearing artwork, overrides and cached estimates on deletion |
+| [game_refresh_service.py](game_refresh_service.py) | The edit panel's "Refresh metadata" use case: re-scans one game's Steam entry and force-refreshes its playtime estimate and artwork, leaving user overrides alone |
 | [playtime_providers.py](playtime_providers.py) | Playtime estimate sources (e.g. HowLongToBeat) behind a common interface |
 | [recommender.py](recommender.py) | Maps time budgets (presets or natural language) to game recommendations |
 | [thumbnail_cache.py](thumbnail_cache.py) | On-disk thumbnail cache (`thumbnails/`) plus the `overrides/` manual-fix folder |

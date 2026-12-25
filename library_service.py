@@ -72,6 +72,10 @@ class LibraryService:
         with self._lock:
             return list(self._games)
 
+    def find(self, appid: int) -> Optional[SteamGame]:
+        with self._lock:
+            return next((g for g in self._games if g.appid == appid), None)
+
     def game_dicts(self) -> List[dict]:
         cached = self._cache.snapshot()
         failures = self._scan_failures.snapshot() if self._scan_failures is not None else {}

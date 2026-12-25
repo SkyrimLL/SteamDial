@@ -14,7 +14,7 @@ import tempfile
 import threading
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Mapping, Optional
 
 log = logging.getLogger(__name__)
 
@@ -110,6 +110,25 @@ class UserOverrides:
             except OSError as exc:
                 log.error("Failed to write user overrides %s: %s", self.path, exc)
         return override
+
+    def merge(self, entries: Mapping[int, GameOverride]) -> int:
+        """Adds or replaces the given overrides in one write (e.g. restoring a backup).
+
+        Entries already at defaults are ignored. Returns how many overrides were applied.
+        """
+        applied = {appid: o for appid, o in entries.items() if not o.is_empty()}
+        if not applied:
+            return 0
+        with self._lock:
+            previous = dict(self._entries)
+            self._entries.update(applied)
+            try:
+                self._flush()
+            except OSError as exc:
+                self._entries = previous
+                log.error("Failed to write user overrides %s: %s", self.path, exc)
+                raise
+        return len(applied)
 
     def discard(self, appid: int) -> None:
         """Drops every override for a game; used when it leaves the library for good."""

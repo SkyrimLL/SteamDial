@@ -85,13 +85,14 @@ class GameCache:
         return entry
 
     def needs_lookup(self, appid: int, name: str, retry_missing_after_s: float) -> bool:
-        """True for unknown games, renamed games (e.g. a fixed mislabel), or stale not-found ones."""
+        """True for unknown games, renamed games (e.g. a fixed mislabel), or stale not-found /
+        fallback-only ones (so a game first resolved via SteamSpy can later get its HLTB times)."""
         entry = self.get(appid)
         if entry is None:
             return True
         if entry.name != name:
             return True
-        return not entry.found and (time.time() - entry.fetched_at) > retry_missing_after_s
+        return not entry.from_primary_source and (time.time() - entry.fetched_at) > retry_missing_after_s
 
     def discard(self, appid: int) -> None:
         """Forgets a game's cached estimate; used when it leaves the library for good."""
